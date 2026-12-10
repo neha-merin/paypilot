@@ -1,0 +1,114 @@
+[
+  {
+    "source_id": "KB001",
+    "category": "card_fraud",
+    "title": "Demo SOP: Unauthorized Transaction on a Card",
+    "content": "When a customer reports an unauthorized transaction or a fraudulent charge on a card, confirm that the customer did not make this purchase. Ask the customer to block the card right away. Record the transaction details and send the case to the fraud investigation team. A refund may be needed after the review, so ask an admin to approve it.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB002",
+    "category": "card_fraud",
+    "title": "Demo SOP: Stolen Card or Lost Card",
+    "content": "If a customer reports a stolen card or a lost card, mark the case as card compromised. Ask the customer to block the card and watch for any unauthorized transaction. Offer a replacement card and send the case to the fraud investigation team.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB003",
+    "category": "chargeback",
+    "title": "Demo SOP: New Chargeback Received",
+    "content": "When a chargeback arrives, open the chargeback notice and check the disputed charge and the cardholder name. Collect evidence for the chargeback such as the order record and the delivery proof. Prepare the merchant response for the issuing bank and send it before the response date shown on the notice.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB004",
+    "category": "chargeback",
+    "title": "Demo SOP: Chargeback Review and Refund",
+    "content": "Review each chargeback together with the dispute notes from the issuing bank. If the evidence for the chargeback is weak, the cardholder may be given a refund or a reversal. Ask an admin to approve the refund before any money moves, and record the merchant response in the chargeback case.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB005",
+    "category": "ach_return",
+    "title": "Demo SOP: ACH Return for Insufficient Funds",
+    "content": "When an ACH return shows insufficient funds, read the return code and tell the customer that the returned payment did not go through. Ask the customer to add money and send the payment again. Do not try the bank transfer returned a second time until the customer agrees.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB006",
+    "category": "ach_return",
+    "title": "Demo SOP: ACH Return for Account Closed or Invalid Account",
+    "content": "If the ACH return code says account closed or invalid account, stop using the saved account details. Ask the customer for new details and note the returned payment in the case. A reversal may be needed if the returned payment was already credited, and an admin must approve it.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB007",
+    "category": "billing_error",
+    "title": "Demo SOP: Charged Twice or Double Charge",
+    "content": "When a customer says they were charged twice, look for a double charge or a duplicate charge in the payment history. If both charges are real, record a billing error. Prepare a refund for the extra charge and ask an admin to approve it.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB008",
+    "category": "billing_error",
+    "title": "Demo SOP: Wrong Amount or Incorrect Invoice",
+    "content": "If a customer was overcharged or the wrong amount was taken, compare the amount with the incorrect invoice. Record the billing error and the correct amount. Correct the invoice. A balance adjustment or a decision to credit the customer needs admin approval.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB009",
+    "category": "settlement_issue",
+    "title": "Demo SOP: Settlement Delayed or Settlement Missing",
+    "content": "When a merchant reports a settlement delayed or a settlement missing, check the settlement report for the expected date. Confirm whether the funds not settled are still waiting in the batch. Tell the merchant the expected date and note the case for this merchant settlement.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB010",
+    "category": "settlement_issue",
+    "title": "Demo SOP: Settlement Amount Mismatch and Reconciliation",
+    "content": "If a settlement amount mismatch is reported, start a reconciliation of the merchant settlement against the sales records. List each difference and send the result to the finance team. Any balance adjustment needs admin approval.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB011",
+    "category": "gateway_failure",
+    "title": "Demo SOP: Payment Gateway Down",
+    "content": "If the payment gateway shows gateway down or a gateway timeout, check the gateway status page and try one test payment. Customers will see service unavailable and unable to process payments until it is fixed. Send the case to the engineering team.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB012",
+    "category": "gateway_failure",
+    "title": "Demo SOP: Payment Failed at Checkout Error",
+    "content": "When customers report payment failed or a checkout error, check whether the problem affects one customer or many. If many customers see it, treat it as a gateway down case on the payment gateway and tell the engineering team. Ask the customer to try again later.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB013",
+    "category": "payout_issue",
+    "title": "Demo SOP: Payout Delayed or Payout Not Received",
+    "content": "When a seller says a payout delayed or a payout not received, check the payout date and the payout status. If the payout failed, find the reason in the payout record. Tell the seller the next payout date and note the case.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB014",
+    "category": "payout_issue",
+    "title": "Demo SOP: Vendor Payout With Wrong Bank Details",
+    "content": "For a vendor payout sent with wrong bank details, stop the next payout and ask the beneficiary to confirm the correct account. Update the details after the check. If the money went to the wrong account, a reversal may be needed and an admin must approve it.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB015",
+    "category": "other",
+    "title": "Demo SOP: General Question or Account Question",
+    "content": "For a general question or an account question that is not a money problem, answer from the help guide. If the customer asks how do I change a setting, share the steps. Close the case when the enquiry is answered.",
+    "source_url": null
+  },
+  {
+    "source_id": "KB016",
+    "category": "other",
+    "title": "Demo SOP: Statement Request and Invoice Copy",
+    "content": "When a customer sends a statement request or asks for an invoice copy, confirm the account and send the document by email. For an update contact details request, check the identity of the customer first and then change the details.",
+    "source_url": null
+  }
+]
