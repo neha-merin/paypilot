@@ -13,6 +13,7 @@ Each member may use a different AI coding assistant. Therefore, all implementati
 ## 2. General Instructions for AI Coding Agents
 
 - Read this entire specification before implementing anything.
+- Read DECISIONS.md as well. It records the finalized team decisions, which are summarized in Section 23.
 - Implement only the module assigned to the current team member.
 - Do not create a separate project or duplicate the PayPilot repository.
 - Do not create a separate Flask application for each module.
@@ -179,6 +180,31 @@ The following exact category names must be used by all members:
 
 Do not change capitalization or spelling.
 
+### Shared Vocabulary for Tickets and SOPs
+
+Member 1 (dataset descriptions) and Member 4 (knowledge base SOPs) must use the same everyday words for each category. This is what lets TF-IDF similarity between a ticket and its SOP reach the 0.25 relevance threshold. The key terms below are final.
+
+| Category | Key terms |
+| --- | --- |
+| card_fraud | unauthorized transaction, fraudulent charge, stolen card, lost card, card compromised, did not make this purchase, block the card |
+| chargeback | chargeback, dispute, disputed charge, cardholder, issuing bank, evidence, merchant response |
+| ach_return | ACH return, returned payment, insufficient funds, account closed, invalid account, return code, bank transfer returned |
+| billing_error | charged twice, double charge, duplicate charge, wrong amount, overcharged, incorrect invoice, billing error |
+| settlement_issue | settlement, settlement delayed, settlement missing, settlement amount mismatch, merchant settlement, reconciliation, funds not settled |
+| gateway_failure | payment gateway, gateway down, gateway timeout, payment failed, checkout error, service unavailable, unable to process payments |
+| payout_issue | payout, payout failed, payout delayed, payout not received, vendor payout, beneficiary, wrong bank details |
+| other | general question, account question, statement request, update contact details, invoice copy, how do I, enquiry |
+
+Rules for using the vocabulary:
+
+- Write key terms exactly as shown, in lowercase except for the acronym ACH, so that the words match.
+- Every dataset description must contain at least one key term (or a close variant) of its own category. Vary the rest of the wording so that the 100 rows per category are not copies of each other.
+- Every SOP must contain at least 3 key terms of its own category, in its title and content. The 2 or more SOPs for a category should cover different key terms.
+- Do not put key terms of another category in a description or an SOP. For example, a card_fraud row must not say "chargeback", and a billing_error SOP must not say "settlement".
+- Rows and SOPs for other must not use key terms from any other category.
+- Use plain everyday words. Do not add jargon, abbreviations or new terms that are not in the table.
+- To add or change a key term, open a pull request against this table. Members 1 and 4 must both approve it before either of them uses the new term.
+
 ## 8. Member 1 – Data Preparation and ML Classification
 
 ### Responsibilities
@@ -204,6 +230,7 @@ Fit the TF-IDF vectorizer using training data only to prevent data leakage.
 - The 8 categories in Section 7 are unchanged.
 - Use a stratified 80/20 train/test split with random_state=42.
 - dataset.csv, model.pkl and vectorizer.pkl are committed to the repository.
+- Descriptions must follow the Shared Vocabulary in Section 7.
 
 ### Dataset Format
 
@@ -690,7 +717,7 @@ Knowledge base rules:
 - Every title starts with "Demo SOP".
 - source_url is null.
 - Do not invent laws, regulatory deadlines or financial policies.
-- Write SOPs in the same everyday words used in tickets, so that TF-IDF similarity can reach the 0.25 threshold.
+- Write SOPs using the Shared Vocabulary in Section 7, so that TF-IDF similarity can reach the 0.25 threshold.
 
 ### Internal Functions
 
@@ -1395,6 +1422,7 @@ Member 4:
 - Insufficient knowledge.
 - Generator failure handling.
 - The LLM is mocked, so tests run without an API key.
+- For each category, at least 3 sample descriptions written with the Section 7 vocabulary retrieve an SOP of the same category with relevance_score of at least 0.25.
 
 Member 5:
 - User and ticket persistence.
@@ -1434,6 +1462,13 @@ Every pull request must include:
 - Known limitations or unfinished work.
 
 Do not merge your own pull request without team approval.
+
+### Shared Files and Coordination
+
+- Member 5 owns app.py, database.py and requirements.txt. Other members must ask Member 5 for changes to these files instead of editing them.
+- Changes to SPECIFICATION.md or DECISIONS.md must go through a pull request that every member can see, and need team approval.
+- Member 1 (ticket dataset) and Member 4 (knowledge base SOPs) must both follow the Shared Vocabulary for Tickets and SOPs in Section 7. Neither may add or change a key term without the other's approval.
+- Before creating a branch, run git pull origin main, then use your own branch command from README.md.
 
 ## 22. Completion Criteria
 
