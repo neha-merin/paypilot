@@ -60,25 +60,22 @@ The LLM provider is Google Gemini. Do not introduce any other LLM provider.
 
 ## 4. Team Responsibilities
 
-Member 1: Data Preparation and ML Model Training
+| Member | Module | Branch | Branch command | Own sections | Files to create |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data Preparation and ML Model Training | ml-classification | `git checkout -b ml-classification` | 8 | data/dataset.csv, models/model.pkl, models/vectorizer.pkl, train_model.py, classifier.py, tests/test_classifier.py |
+| 2 | JWT Authentication and Secure Data Intake | auth-intake | `git checkout -b auth-intake` | 9 | auth.py, intake.py, tests/test_auth.py, tests/test_intake.py |
+| 3 | Priority Triage, Guardrails and Human Escalation | triage-guardrails | `git checkout -b triage-guardrails` | 10 | triage.py, guardrails.py, tests/test_triage.py, tests/test_guardrails.py |
+| 4 | RAG Knowledge Retrieval and Resolution Generation | rag-resolution | `git checkout -b rag-resolution` | 11 | data/knowledge_base.json, rag.py, analyzer.py, retriever.py, generator.py, tests/test_rag.py |
+| 5 | Database, Dashboard, Frontend and Final Integration | database-dashboard | `git checkout -b database-dashboard` | 12, 14, 16 | app.py, database.py, dashboard.py, the six templates in templates/, static/style.css, static/script.js, tests/test_database.py, tests/test_dashboard.py, tests/test_integration.py, requirements.txt |
 
-Branch: ml-classification
+How an AI coding agent finds its assignment:
 
-Member 2: JWT Authentication and Secure Data Intake
-
-Branch: auth-intake
-
-Member 3: Priority Triage, Guardrails and Human Escalation
-
-Branch: triage-guardrails
-
-Member 4: RAG Knowledge Retrieval and Resolution Generation
-
-Branch: rag-resolution
-
-Member 5: Database, Dashboard, Frontend and Final Integration
-
-Branch: database-dashboard
+- The user tells the agent "I am Member N". Use row N of the table above.
+- Implement only the module in the row and create only the files in the row. Work only on the branch in the row. Run `git pull origin main` before creating the branch.
+- Besides the own sections in the row, always read Sections 1 to 7, 13, 20, 21, 22 and 23. Section 20 lists the mandatory tests for each member.
+- Members 1 and 4 must also follow the Shared Vocabulary in Section 7.
+- Before writing code, summarize the plan and the files to be created, then wait for the user's approval.
+- Do not commit or push until the user has reviewed the changes.
 
 ## 5. Final Project Folder Structure
 
