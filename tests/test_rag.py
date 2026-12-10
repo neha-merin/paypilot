@@ -6,7 +6,9 @@ are used. No other member's module is imported.
 """
 import copy
 import json
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -373,8 +375,19 @@ def test_ticket_text_cannot_close_the_ticket_tag(monkeypatch):
 # ---------- module hygiene ----------
 
 def test_rag_does_not_import_other_members_modules():
-    for name in ["classifier", "triage", "guardrails", "auth", "intake", "database", "app"]:
-        assert name not in sys.modules
+    # Run in a fresh interpreter: other test files in the same pytest session
+    # import triage and guardrails, which would pollute sys.modules here.
+    root = Path(__file__).resolve().parent.parent
+    code = (
+        "import sys, rag; "
+        "names = ['classifier', 'triage', 'guardrails', 'auth', 'intake', 'database', 'app']; "
+        "print([n for n in names if n in sys.modules])"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=60
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "[]"
 
 
 def test_importing_modules_does_not_build_the_index():
