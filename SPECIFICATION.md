@@ -50,11 +50,12 @@ Each member may use a different AI coding assistant. Therefore, all implementati
 - Model storage: Pickle
 - Environment configuration: python-dotenv
 - Testing: pytest
+- LLM for resolution generation: Google Gemini API free tier, model gemini-3.8-flash, using the google-genai package
 - Version control: Git and GitHub
 
-Use the same dependency versions across all five modules.
+Use the same dependency versions across all five modules. The exact pinned versions are listed in Section 18.
 
-The exact LLM provider for resolution generation must be agreed upon by the team. Do not independently introduce different LLM providers.
+The LLM provider is Google Gemini. Do not introduce any other LLM provider.
 
 ## 4. Team Responsibilities
 
@@ -86,6 +87,7 @@ PayPilot/
 ├── requirements.txt
 ├── README.md
 ├── SPECIFICATION.md
+├── DECISIONS.md
 ├── .gitignore
 ├── .env.example
 ├── .env
@@ -138,6 +140,8 @@ PayPilot/
 
 The .env file and paypilot.db must be generated locally and must not be committed to GitHub.
 
+data/dataset.csv, models/model.pkl and models/vectorizer.pkl are committed so that every member uses the same data and trained model.
+
 ## 6. Common Programming Rules
 
 - Use snake_case for Python functions, variables and JSON keys.
@@ -179,7 +183,7 @@ Do not change capitalization or spelling.
 
 ### Responsibilities
 
-- Collect and prepare the payment ticket dataset.
+- Generate and prepare the synthetic payment ticket dataset.
 - Clean, sanitize and label the dataset.
 - Remove duplicate records.
 - Split the dataset into training and testing sets.
@@ -192,6 +196,14 @@ Do not change capitalization or spelling.
 Use random_state=42 for reproducibility.
 
 Fit the TF-IDF vectorizer using training data only to prevent data leakage.
+
+### Dataset Decisions
+
+- Synthetic data only. No real customer or payment data.
+- About 100 unique rows per category (about 800 rows in total), with varied wording.
+- The 8 categories in Section 7 are unchanged.
+- Use a stratified 80/20 train/test split with random_state=42.
+- dataset.csv, model.pkl and vectorizer.pkl are committed to the repository.
 
 ### Dataset Format
 
@@ -279,11 +291,13 @@ The main application will initialize JWTManager and configure the JWT secret.
 
 Use string user IDs as JWT identities. Convert the verified identity into an integer when required by the database.
 
+JWT access tokens expire after 60 minutes.
+
 Newly registered users must receive the agent role.
 
 Users must not be allowed to register themselves as administrators.
 
-Administrative privileges must be assigned through a trusted administrative setup.
+Administrative privileges are assigned only through a trusted command-line setup: `flask --app app make-admin <email>`, defined in app.py. The command calls set_user_role(email, "admin") from database.py.
 
 ### Registration Endpoint
 
@@ -308,6 +322,12 @@ Output:
   "user_id": 1
 }
 ```
+
+Registration rules:
+
+- Emails are trimmed and lowercased before saving or lookup.
+- The password must be at least 8 characters long. A shorter password returns 400.
+- database.create_user raises ValueError for a duplicate email. The register endpoint returns 409.
 
 ### Login Endpoint
 
@@ -454,7 +474,6 @@ tests/test_intake.py
 - Deterministic P1–P4 priority classification.
 - Business impact assessment.
 - Internal SLA calculation.
-- Applicable regulatory deadline checking using verified rules.
 - Human escalation.
 - Relevance threshold validation.
 - Abstention.
@@ -496,23 +515,23 @@ Output:
 }
 ```
 
-### Proposed Internal Priority Rules
+### Internal Priority Rules
 
-Apply the rules in priority order, starting with P1.
+Apply the first rule that matches, starting with P1.
 
-- P1: Major service outage or widespread payment disruption.
-- P2: Individual card fraud or serious payment dispute.
-- P3: Non-critical operational payment issue.
-- P4: General payment enquiry or low-impact issue.
+- P1: service_down is true, OR affected_users >= 100.
+- P2: category is card_fraud or chargeback, OR affected_users >= 10, OR (currency is INR AND amount >= 50000).
+- P3: category is ach_return, billing_error, settlement_issue, gateway_failure or payout_issue.
+- P4: everything else.
 
-Proposed demonstration SLA targets:
+SLA targets, counted in calendar hours from created_at (sla_deadline = created_at + sla_hours):
 
 - P1: 1 hour
 - P2: 4 hours
 - P3: 12 hours
 - P4: 24 hours
 
-These are internal demonstration targets, not statutory deadlines. Exact business-impact thresholds and applicable regulatory rules must be approved by the team before implementation.
+These are internal demo targets. This version has no regulatory or statutory deadline rules.
 
 ### Guardrail Function
 
@@ -553,15 +572,15 @@ Output:
 
 ### Mandatory Rules
 
-- Minimum RAG relevance threshold: 0.25.
+- Minimum RAG relevance threshold: MIN_RELEVANCE=0.25.
 - Relevance below 0.25 must cause abstention and escalation.
 - Missing citations must cause abstention and escalation.
 - INSUFFICIENT_KNOWLEDGE must cause abstention and escalation.
 - All P1 tickets must be escalated.
-- Refunds, provisional credits and balance adjustments require authorized human approval.
-- Financial action detection must not depend solely on an AI-generated Boolean.
+- Any financial action requires admin approval, including refunds, provisional credits and balance adjustments.
+- financial_action_required is true if the generator says so OR the description or resolution mentions any of: refund, reversal, reverse, provisional credit, balance adjustment, credit the customer. The match is case-insensitive. guardrails.py runs this keyword check itself and must not depend solely on the generator's Boolean.
+- Minimum classification confidence: MIN_CONFIDENCE=0.60. A confidence below 0.60 must cause escalation.
 - Uncertain cases must be referred for human review.
-- A proposed classification confidence threshold of 0.60 may be used for the demonstration, subject to team approval and model evaluation.
 - If multiple escalation reasons exist, combine them into one explanatory string.
 - If no escalation is required, escalation_reason must be null.
 - If abstain is true, the application must not expose an unsupported resolution draft as valid guidance.
@@ -636,7 +655,7 @@ Do not import the actual ML classifier or RAG pipeline.
 
 ### Responsibilities
 
-- Prepare verified payment SOPs.
+- Write team-authored demo payment SOPs.
 - Create a structured knowledge base.
 - Implement query analysis.
 - Implement TF-IDF knowledge retrieval.
@@ -656,16 +675,22 @@ File: data/knowledge_base.json
   {
     "source_id": "KB001",
     "category": "card_fraud",
-    "title": "Unauthorized Transaction SOP",
-    "content": "Verified procedure for handling unauthorized transactions.",
+    "title": "Demo SOP: Unauthorized Transaction",
+    "content": "Demo procedure for handling unauthorized transactions.",
     "source_url": null
   }
 ]
 ```
 
-The above content is a placeholder. Actual knowledge base content must be verified and traceable.
+The above content is a placeholder.
 
-Do not invent regulatory deadlines or financial policies.
+Knowledge base rules:
+
+- The knowledge base contains team-written demo SOPs, with at least 2 per category (16 or more in total), reviewed by the team or mentor.
+- Every title starts with "Demo SOP".
+- source_url is null.
+- Do not invent laws, regulatory deadlines or financial policies.
+- Write SOPs in the same everyday words used in tickets, so that TF-IDF similarity can reach the 0.25 threshold.
 
 ### Internal Functions
 
@@ -689,8 +714,8 @@ Each retrieved document must follow this format:
 {
   "source_id": "KB001",
   "category": "card_fraud",
-  "title": "Unauthorized Transaction SOP",
-  "content": "Verified SOP content.",
+  "title": "Demo SOP: Unauthorized Transaction",
+  "content": "Demo SOP content.",
   "source_url": null,
   "relevance_score": 0.85
 }
@@ -768,6 +793,8 @@ Output:
 - Send only necessary sanitized information to the LLM.
 - Do not execute financial actions.
 - If generation fails, return the insufficient knowledge result with no citations.
+- LLM: Google Gemini API free tier, model gemini-3.8-flash, called through the google-genai package. Read LLM_API_KEY and LLM_MODEL from the environment.
+- Tests mock the LLM so they run without an API key.
 - Do not import the ML classifier or priority engine.
 
 The RAG vectorizer is separate from Member 1's classification vectorizer. Do not overwrite models/vectorizer.pkl.
@@ -817,6 +844,8 @@ The production application should start only when app.py is executed directly.
 
 Use a separate temporary database during testing.
 
+app.py also defines the Flask CLI command `flask --app app make-admin <email>`, which sets the role of an existing user to admin through set_user_role.
+
 ### Database Public Functions
 
 File: database.py
@@ -832,6 +861,9 @@ def get_user_by_email(email):
     ...
 
 def get_user_by_id(user_id):
+    ...
+
+def set_user_role(email, role):
     ...
 
 def save_ticket(ticket):
@@ -853,9 +885,13 @@ def add_audit_log(ticket_id, user_id, action, details=None):
     ...
 ```
 
-create_user returns the new integer user ID.
+create_user returns the new integer user ID. It raises ValueError for a duplicate email.
 
-get_user_by_email and get_user_by_id return a user dictionary or None.
+Emails are trimmed and lowercased before saving or lookup, in create_user, get_user_by_email and set_user_role.
+
+get_user_by_email and get_user_by_id return a user dictionary or None. The dictionary contains user_id, name, email, password_hash, role and created_at.
+
+set_user_role(email, role) returns True if a user was updated and False otherwise.
 
 get_ticket returns a ticket dictionary or None.
 
@@ -996,7 +1032,20 @@ Frontend JavaScript must use the agreed API endpoints.
 
 The frontend must not contain hardcoded API keys or JWT secrets.
 
-Use short-lived access tokens. For the demonstration, sessionStorage may be used consistently across the frontend, with protection against script injection. Production token storage would require a separate security review.
+Access tokens expire after 60 minutes. The frontend stores the token in sessionStorage and sends `Authorization: Bearer <token>` with every protected API request, with protection against script injection. Production token storage would require a separate security review.
+
+### Page Routes
+
+- / and /login: login.html
+- /register: register.html
+- /dashboard: dashboard.html (admin only)
+- /submit: submit_ticket.html
+- /tickets/<ticket_id>: ticket_details.html
+- /escalations: escalations.html. This page loads its data from GET /api/tickets?status=escalated.
+
+After login, agents are sent to /submit and admins are sent to /dashboard.
+
+Agents see and open only their own tickets. Admins see all tickets.
 
 ### Expected Files
 
@@ -1089,15 +1138,19 @@ POST /api/tickets/<ticket_id>/reject
 
 GET /api/dashboard
 
-Registration and login are public endpoints.
+These endpoints are final. Do not add new API endpoints.
+
+Registration and login are public endpoints. Registration returns 409 for a duplicate email.
 
 All other API endpoints require valid JWT authentication.
 
-Agents may access only their authorized tickets.
+Agents see and open only their own tickets.
 
-Administrators may access all tickets and record approval decisions.
+Administrators see all tickets.
 
-The operational dashboard and escalation management endpoints are administrator-only.
+Status changes, approve, reject and the dashboard are administrator-only.
+
+The escalations page uses GET /api/tickets?status=escalated.
 
 Authorization must be checked on the backend, not merely by hiding frontend buttons.
 
@@ -1251,7 +1304,9 @@ File: .env.example
 JWT_SECRET_KEY=
 DATABASE_PATH=paypilot.db
 MIN_RELEVANCE=0.25
+MIN_CONFIDENCE=0.60
 LLM_API_KEY=
+LLM_MODEL=gemini-3.8-flash
 ```
 
 The actual .env file must remain local.
@@ -1260,24 +1315,25 @@ JWT_SECRET_KEY must be a strong randomly generated secret.
 
 Do not hardcode a default production secret.
 
-Member 4 must inform the team if additional environment variables are required by the chosen LLM provider.
+LLM_API_KEY is a Google Gemini API key (free tier). Tests mock the LLM, so they run without a key.
 
 ## 18. Common Dependencies
 
 File: requirements.txt
 
 ```text
-Flask
-Flask-JWT-Extended
-Werkzeug
-pandas
-numpy
-scikit-learn
-python-dotenv
-pytest
+Flask==3.1.3
+Flask-JWT-Extended==4.7.4
+Werkzeug==3.1.9
+pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+python-dotenv==1.2.4
+pytest==9.2.0
+google-genai==3.9.0
 ```
 
-The team must finalize and pin compatible package versions before training and sharing the saved model files.
+Python 3.11 is used. These versions are pinned exactly and must be used when training and sharing the saved model files.
 
 Member 5 maintains the common requirements.txt.
 
@@ -1338,6 +1394,7 @@ Member 4:
 - Valid citations.
 - Insufficient knowledge.
 - Generator failure handling.
+- The LLM is mocked, so tests run without an API key.
 
 Member 5:
 - User and ticket persistence.
@@ -1391,19 +1448,18 @@ A module is considered complete only when:
 - The code is pushed to the correct GitHub branch.
 - The module can be imported and connected by the integration member.
 
-## 23. Decisions Requiring Team Approval
+## 23. Finalized Team Decisions
 
-Before implementation, the team must finalize:
+The team has finalized the following decisions. They apply to all five modules.
 
-- Dataset source and synthetic data usage.
-- Exact priority and business-impact thresholds.
-- Internal SLA durations.
-- Verified regulatory rules and applicable jurisdiction.
-- Verified knowledge base sources.
-- Classification confidence threshold.
-- LLM provider and credentials.
-- Exact Python dependency versions.
+1. Dataset and labels: synthetic data only, about 100 unique rows per category (about 800 in total), the 8 categories in Section 7 unchanged, stratified 80/20 split with random_state=42. dataset.csv, model.pkl and vectorizer.pkl are committed.
+2. Versions: Python 3.11 and the exact package pins in Section 18.
+3. User database: duplicate email raises ValueError and the register endpoint returns 409. Emails are trimmed and lowercased. Users have user_id, name, email, password_hash, role and created_at. set_user_role(email, role) is added. Admins are created with `flask --app app make-admin <email>`. Passwords need at least 8 characters. JWT access tokens expire after 60 minutes.
+4. Priority and SLA: P1 = service_down or affected_users >= 100. P2 = card_fraud or chargeback, or affected_users >= 10, or INR amount >= 50000. P3 = ach_return, billing_error, settlement_issue, gateway_failure or payout_issue. P4 = everything else. SLA is P1 1h, P2 4h, P3 12h, P4 24h in calendar hours from created_at. These are internal demo targets with no regulatory rules.
+5. Thresholds and guardrails: MIN_RELEVANCE=0.25 and MIN_CONFIDENCE=0.60. Confidence below 0.60 causes escalation. guardrails.py runs its own financial keyword check. Any financial action needs admin approval.
+6. Knowledge base and LLM: at least 2 team-written "Demo SOP" documents per category with source_url null. The LLM is Google Gemini free tier, model gemini-3.8-flash, through google-genai. Tests mock the LLM.
+7. API and frontend: the Section 14 endpoints are unchanged and no new endpoints are added. The page routes are listed in Section 12. The frontend sends a Bearer token stored in sessionStorage. Agents see only their own tickets. Admins see all tickets. Status changes, approve, reject and the dashboard are admin only. Agents land on /submit after login and admins on /dashboard.
 
-No individual AI agent may independently make incompatible decisions about these shared requirements.
+No individual AI agent may change these decisions without team approval.
 
 This specification is the single source of truth for the PayPilot implementation.
