@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="violetBloom" cx="16%" cy="22%" r="52%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#4c1d95" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#070711" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanBloom" cx="84%" cy="16%" r="46%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#0e7490" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#070711" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="roseBloom" cx="62%" cy="86%" r="48%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070711" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#a855f7" stop-opacity="0.32"/>
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="saasGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="#070711"/>
+  <rect width="1600" height="900" fill="url(#saasGrid)"/>
+  <rect width="1600" height="900" fill="url(#violetBloom)"/>
+  <rect width="1600" height="900" fill="url(#cyanBloom)"/>
+  <rect width="1600" height="900" fill="url(#roseBloom)"/>
+
+  <path d="M -60 640 C 280 510, 560 730, 920 570 C 1220 440, 1420 620, 1660 490" fill="none" stroke="url(#ribbon1)" stroke-width="2.2"/>
+  <path d="M -60 220 C 310 150, 640 310, 1020 180 C 1310 80, 1460 220, 1660 150" fill="none" stroke="url(#ribbon1)" stroke-width="1.4" opacity="0.7"/>
+</svg>

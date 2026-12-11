@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In · PayPilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-page="login">
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span>
+        AI Agents · FinTech Compliance · Grounded RAG
+      </div>
+      <h2>
+        Put <span class="gradient-text">AI agents</span> to work on payment disputes.
+      </h2>
+      <p class="hero-copy">
+        Sanitize cardholder data, classify disputes with ML, enforce deterministic P1–P4 SLAs, draft SOP-cited resolutions, and route financial approvals to authorized admins.
+      </p>
+
+      <div class="hero-stats-row">
+        <div>
+          <div class="hero-stat-num">8</div>
+          <div class="hero-stat-label">Payment Categories</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">6</div>
+          <div class="hero-stat-label">Pipeline Stages</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">4</div>
+          <div class="hero-stat-label">SLA Priority Tiers</div>
+        </div>
+      </div>
+
+      <div class="feature-pills">
+        <span class="feature-pill"><span>✓</span> PAN &amp; CVV Sanitization</span>
+        <span class="feature-pill"><span>✓</span> Grounded SOP Citations</span>
+        <span class="feature-pill"><span>✓</span> Human Guardrails</span>
+        <span class="feature-pill"><span>✓</span> Zero Auto-Payouts</span>
+      </div>
+
+      <div class="hero-visual-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots">
+            <span class="chrome-dot" style="background:#ef4444"></span>
+            <span class="chrome-dot" style="background:#f59e0b"></span>
+            <span class="chrome-dot" style="background:#10b981"></span>
+          </div>
+          <span class="chrome-url">paypilot.ai/console</span>
+          <span></span>
+        </div>
+        <img src="{{ url_for('static', filename='images/fintech-visual.svg') }}" alt="PayPilot AI Dispute Analytics Preview" />
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <defs>
+                  <linearGradient id="logoRingLogin" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#c084fc"/>
+                    <stop offset="55%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#ec4899"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="16" cy="16" r="10.5" stroke="url(#logoRingLogin)" stroke-width="4.2"/>
+                <path d="M12.5 16.2L15 18.7L20 13.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>
+              PayPilot
+              <span class="brand-sub">Compliance &amp; Triage Console</span>
+            </span>
+          </div>
+          <h1>Sign in to your workspace</h1>
+          <p>Agents redirect to ticket intake; administrators redirect to the AIOps dashboard.</p>
+        </div>
+
+        <div id="authAlert" class="alert hidden" role="alert"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Work Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="agent@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+              <button class="toggle-pw" type="button" data-toggle-pw="password">Show</button>
+            </div>
+          </div>
+          <button id="loginSubmitBtn" class="btn btn-primary btn-block" type="submit">Sign In to Console</button>
+        </form>
+
+        <div class="auth-footer">
+          Need an agent account? <a href="/register">Register here</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
