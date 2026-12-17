@@ -2,7 +2,7 @@
 
 PayPilot is an AI Payment Dispute and Compliance Resolution System (Milestone 3, building on SupportPilot). It sanitizes payment tickets, classifies them with machine learning, assigns a priority and SLA, retrieves knowledge, drafts cited resolutions, escalates sensitive cases for human approval and shows operational metrics.
 
-Status: specification stage. No module is implemented yet.
+Status: all five modules are implemented and integrated in `app.py`.
 
 - `SPECIFICATION.md` is the single source of truth for interfaces and file names.
 - `DECISIONS.md` records the finalized team decisions (summarized in Section 23 of the specification).
@@ -30,6 +30,23 @@ Edit `.env`:
 | `MIN_CONFIDENCE` | Minimum classification confidence, `0.60`. Lower values escalate. |
 | `LLM_API_KEY` | Google Gemini API key (free tier). Not needed for tests. |
 | `LLM_MODEL` | `gemini-3.8-flash`. |
+
+## Run the application
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then set JWT_SECRET_KEY and LLM_API_KEY
+python seed_demo.py             # optional: demo accounts + sample tickets
+python app.py                   # http://127.0.0.1:5000
+```
+
+Demo logins created by `seed_demo.py` (local demo only): `agent@paypilot.demo / agent12345` and `admin@paypilot.demo / admin12345`.
+
+Pipeline order: JWT check, intake sanitization, ML classification, priority and SLA, RAG draft, guardrails, database save and audit log. See `process_ticket` in `app.py`.
+
+Without `LLM_API_KEY` the generator fails safe: tickets abstain with `INSUFFICIENT_KNOWLEDGE` and are escalated.
 
 ## Admin setup
 

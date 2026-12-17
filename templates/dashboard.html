@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIOps Dashboard · PayPilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-page="dashboard">
+  <header class="topbar">
+    <a class="brand" href="/dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="logoRingDash" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="10.5" stroke="url(#logoRingDash)" stroke-width="4.2"/>
+          <path d="M12.5 16.2L15 18.7L20 13.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>
+        PayPilot
+        <span class="brand-sub">AIOps Compliance &amp; Dispute Monitor</span>
+      </span>
+    </a>
+    <nav class="nav-links">
+      <a id="navDashboard" class="nav-link active" href="/dashboard">Dashboard</a>
+      <a id="navSubmit" class="nav-link" href="/submit">Submit Ticket</a>
+      <a id="navEscalations" class="nav-link" href="/escalations">Escalations</a>
+    </nav>
+    <div class="nav-user">
+      <span class="clock-pill"><span class="pulse-dot"></span><span id="utcClock">UTC</span></span>
+      <span class="user-pill">
+        <span id="navUserName">Loading...</span>
+        <span id="navUserRole" class="badge badge-p4">ADMIN</span>
+      </span>
+      <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow"><span class="pulse-dot"></span> Real-Time UTC Operations</div>
+        <h1 class="page-title">AIOps Operational Dashboard</h1>
+        <p class="page-subtitle">Live SLA compliance gauges, 12h/24h resolution velocity, and clickable priority/status drilldowns.</p>
+      </div>
+      <div class="header-actions">
+        <button id="autoRefreshBtn" class="btn btn-secondary" type="button">Auto-Refresh: 15s</button>
+        <button id="refreshDashboardBtn" class="btn btn-secondary" type="button">Refresh Now</button>
+        <a class="btn btn-primary" href="/escalations">Review Escalations</a>
+      </div>
+    </div>
+
+    <div id="dashboardAlert" class="alert hidden" role="alert"></div>
+
+    <section class="grid-metrics">
+      <article class="metric-card">
+        <div class="metric-top">
+          <div class="metric-label">Total Tickets</div>
+          <span class="metric-icon">#</span>
+        </div>
+        <div id="metricTotal" class="metric-value">0</div>
+        <div class="metric-meta">All persisted disputes</div>
+      </article>
+      <article class="metric-card accent-success">
+        <div class="metric-top">
+          <div class="metric-label">Resolved</div>
+          <span class="metric-icon">✓</span>
+        </div>
+        <div id="metricResolved" class="metric-value">0</div>
+        <div class="metric-meta">12h: <strong id="metric12h">0</strong> · 24h: <strong id="metric24h">0</strong></div>
+      </article>
+      <article class="metric-card accent-warning">
+        <div class="metric-top">
+          <div class="metric-label">Pending</div>
+          <span class="metric-icon">◷</span>
+        </div>
+        <div id="metricPending" class="metric-value">0</div>
+        <div class="metric-meta">Awaiting triage action</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-top">
+          <div class="metric-label">In Progress</div>
+          <span class="metric-icon">↻</span>
+        </div>
+        <div id="metricInProgress" class="metric-value">0</div>
+        <div class="metric-meta">Active investigation</div>
+      </article>
+      <article class="metric-card accent-danger">
+        <div class="metric-top">
+          <div class="metric-label">Escalated</div>
+          <span class="metric-icon">!</span>
+        </div>
+        <div id="metricEscalated" class="metric-value">0</div>
+        <div class="metric-meta">Human review required</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-top">
+          <div class="metric-label">Avg Resolution</div>
+          <span class="metric-icon">⏱</span>
+        </div>
+        <div id="metricAvgHours" class="metric-value">0h</div>
+        <div class="metric-meta">Created → resolved (UTC)</div>
+      </article>
+      <article class="metric-card accent-danger">
+        <div class="metric-top">
+          <div class="metric-label">SLA Breached</div>
+          <span class="metric-icon">⚠</span>
+        </div>
+        <div id="metricBreached" class="metric-value">0</div>
+        <div class="metric-meta">Overdue or resolved late</div>
+      </article>
+    </section>
+
+    <section class="grid-3">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">SLA &amp; Resolution Health</h2>
+          <span class="muted" style="font-size:0.8rem">Live gauges</span>
+        </div>
+        <div class="gauge-wrap" style="justify-content:space-around;padding:0.4rem 0">
+          <div id="slaHealthGauge"></div>
+          <div id="resolutionGauge"></div>
+        </div>
+        <div id="slaHealthMeta" class="muted" style="text-align:center;font-size:0.82rem;margin-top:0.65rem">Loading SLA health...</div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Priority Distribution (P1–P4)</h2>
+          <span class="muted" style="font-size:0.8rem">Click row to filter</span>
+        </div>
+        <div id="priorityChart" class="chart-bars"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Workflow Status Mix</h2>
+          <span class="muted" style="font-size:0.8rem">Click row to filter</span>
+        </div>
+        <div id="statusChart" class="chart-bars"></div>
+      </article>
+    </section>
+
+    <section class="grid-3">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Ticket Volume &amp; Resolution Trend</h2>
+          <span class="muted" style="font-size:0.8rem">UTC timeline</span>
+        </div>
+        <div class="canvas-chart-box">
+          <canvas id="trendChartCanvas"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Ingested</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Resolved</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Category &amp; ML Confidence</h2>
+          <span class="muted" style="font-size:0.8rem">8 payment classes</span>
+        </div>
+        <div class="canvas-chart-box">
+          <canvas id="categoryChartCanvas"></canvas>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#818cf8"></span>Volume</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#34d399"></span>Avg Confidence</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Guardrail &amp; Exposure Split</h2>
+          <span class="muted" style="font-size:0.8rem">Financial risk</span>
+        </div>
+        <div class="canvas-chart-box">
+          <canvas id="exposureChartCanvas"></canvas>
+        </div>
+        <div id="exposureSummary" class="chart-legend"></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Live Ticket Queue</h2>
+        <span class="muted" style="font-size:0.82rem">Click any ticket ID to inspect citations, guardrails, and approval controls</span>
+      </div>
+      <div class="toolbar">
+        <input id="searchTickets" type="text" placeholder="Search by ticket ID, description, or category..." />
+        <select id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="escalated">Escalated</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select id="filterPriority">
+          <option value="">All Priorities</option>
+          <option value="P1">P1 (1h)</option>
+          <option value="P2">P2 (4h)</option>
+          <option value="P3">P3 (12h)</option>
+          <option value="P4">P4 (24h)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Description</th>
+              <th>ML Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>SLA Timer</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsTableBody">
+            <tr><td colspan="7" class="muted">Loading tickets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

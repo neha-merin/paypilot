@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Details · PayPilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-page="ticket_details">
+  <header class="topbar">
+    <a class="brand" href="/submit">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <linearGradient id="logoRingDetail" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="10.5" stroke="url(#logoRingDetail)" stroke-width="4.2"/>
+          <path d="M12.5 16.2L15 18.7L20 13.5" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>
+        PayPilot
+        <span class="brand-sub">Ticket Inspection &amp; Guardrails</span>
+      </span>
+    </a>
+    <nav class="nav-links">
+      <a id="navDashboard" class="nav-link hidden" href="/dashboard">Dashboard</a>
+      <a id="navSubmit" class="nav-link" href="/submit">Submit Ticket</a>
+      <a id="navEscalations" class="nav-link hidden" href="/escalations">Escalations</a>
+    </nav>
+    <div class="nav-user">
+      <span class="clock-pill"><span class="pulse-dot"></span><span id="utcClock">UTC</span></span>
+      <span class="user-pill">
+        <span id="navUserName">Loading...</span>
+        <span id="navUserRole" class="badge badge-not_required">AGENT</span>
+      </span>
+      <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow"><span class="pulse-dot"></span> Full Compliance Dossier</div>
+        <h1 class="page-title">Ticket Details</h1>
+        <p class="page-subtitle">ML classification confidence, RAG relevance gauges, citations, and audit-logged administrator actions.</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-secondary" href="/submit">Back to Tickets</a>
+      </div>
+    </div>
+
+    <div id="detailAlert" class="alert hidden" role="alert"></div>
+    <div id="ticketDetailContainer" data-ticket-id="{{ ticket_id }}">
+      <div class="card muted">Loading ticket details...</div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
