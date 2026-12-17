@@ -636,15 +636,51 @@ function initLoginPage() {
   const form = document.getElementById("loginForm");
   if (!form) return;
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Count-up animation for the hero statistics (skipped for reduced motion).
+  if (!reduceMotion) {
+    document.querySelectorAll("[data-count-to]").forEach((node) => {
+      const target = Number(node.getAttribute("data-count-to")) || 0;
+      const startedAt = performance.now();
+      const duration = 900;
+      const tick = (now) => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        node.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      node.textContent = "0";
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Caps Lock warning on the password field.
+  const passwordInput = document.getElementById("password");
+  const capsHint = document.getElementById("capsHint");
+  if (passwordInput && capsHint) {
+    const syncCaps = (event) => {
+      if (typeof event.getModifierState !== "function") return;
+      capsHint.classList.toggle("hidden", !event.getModifierState("CapsLock"));
+    };
+    passwordInput.addEventListener("keydown", syncCaps);
+    passwordInput.addEventListener("keyup", syncCaps);
+    passwordInput.addEventListener("blur", () => capsHint.classList.add("hidden"));
+  }
+
+  const card = document.querySelector(".auth-card");
+  const submitBtn = document.getElementById("loginSubmitBtn");
+  const idleLabel = submitBtn ? submitBtn.textContent : "Sign In to Console";
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     hideAlert("authAlert");
-    const submitBtn = document.getElementById("loginSubmitBtn");
     submitBtn.disabled = true;
-    submitBtn.textContent = "Authenticating...";
+    submitBtn.classList.add("is-loading");
+    submitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span> Authenticating...';
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
+    let redirecting = false;
 
     try {
       const data = await apiRequest("/api/login", {
@@ -661,12 +697,21 @@ function initLoginPage() {
         },
         "success"
       );
+      redirecting = true;
       window.location.href = data.role === "admin" ? "/dashboard" : "/submit";
     } catch (err) {
       showAlert("authAlert", err, "error");
+      if (card && !reduceMotion) {
+        card.classList.remove("shake");
+        void card.offsetWidth; // restart the animation
+        card.classList.add("shake");
+      }
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Sign In to Console";
+      if (!redirecting) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("is-loading");
+        submitBtn.textContent = idleLabel;
+      }
     }
   });
 }

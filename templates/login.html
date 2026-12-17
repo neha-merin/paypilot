@@ -25,15 +25,15 @@
 
       <div class="hero-stats-row">
         <div>
-          <div class="hero-stat-num">8</div>
+          <div class="hero-stat-num" data-count-to="8">8</div>
           <div class="hero-stat-label">Payment Categories</div>
         </div>
         <div>
-          <div class="hero-stat-num">6</div>
+          <div class="hero-stat-num" data-count-to="6">6</div>
           <div class="hero-stat-label">Pipeline Stages</div>
         </div>
         <div>
-          <div class="hero-stat-num">4</div>
+          <div class="hero-stat-num" data-count-to="4">4</div>
           <div class="hero-stat-label">SLA Priority Tiers</div>
         </div>
       </div>
@@ -98,6 +98,7 @@
               <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
               <button class="toggle-pw" type="button" data-toggle-pw="password">Show</button>
             </div>
+            <span id="capsHint" class="caps-hint hidden" role="status">&#9888; Caps Lock is on</span>
           </div>
           <button id="loginSubmitBtn" class="btn btn-primary btn-block" type="submit">Sign In to Console</button>
         </form>

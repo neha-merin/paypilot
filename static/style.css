@@ -1389,3 +1389,28 @@ tbody tr:hover {
   border-radius: 50%;
   display: inline-block;
 }
+
+
+/* ===== Login enhancements (Member 5) ===== */
+.caps-hint { display: block; margin-top: 0.4rem; font-size: 0.78rem; font-weight: 600; color: #fbbf24; }
+.btn-spinner {
+  display: inline-block; width: 0.95em; height: 0.95em; margin-right: 0.45rem; vertical-align: -0.12em;
+  border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%;
+  animation: btnSpin 0.7s linear infinite;
+}
+.btn.is-loading { cursor: progress; opacity: 0.9; }
+@keyframes btnSpin { to { transform: rotate(360deg); } }
+@keyframes authCardIn { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes heroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes cardShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+body[data-page="login"] .auth-card { animation: authCardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+body[data-page="login"] .auth-card.shake { animation: cardShake 0.45s ease; }
+body[data-page="login"] .auth-hero > * { animation: heroIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+body[data-page="login"] .auth-hero > *:nth-child(2) { animation-delay: 0.08s; }
+body[data-page="login"] .auth-hero > *:nth-child(3) { animation-delay: 0.16s; }
+body[data-page="login"] .auth-hero > *:nth-child(4) { animation-delay: 0.24s; }
+body[data-page="login"] .auth-hero > *:nth-child(5) { animation-delay: 0.32s; }
+body[data-page="login"] .auth-hero > *:nth-child(6) { animation-delay: 0.4s; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="login"] .auth-card, body[data-page="login"] .auth-hero > *, .btn-spinner { animation: none !important; }
+}
